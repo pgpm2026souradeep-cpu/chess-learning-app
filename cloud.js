@@ -42,7 +42,7 @@ const CloudMerge = (() => {
   return {merge, clean};
 })();
 const Cloud = (() => {
-  const CONFIG = {"firebase": {"apiKey": "AIzaSyDhlWVb9osNYIiGJ-Zwgq6EAtHggyL0uhY", "authDomain": "chess-learning-app-434d8.firebaseapp.com", "projectId": "chess-learning-app-434d8", "appId": "1:798873710377:web:faf763f27f6d2ef225d138"}, "hosts": ["pgpm2026souradeep-cpu.github.io"]}, KEY = 'chess-cloud', App = window.ChessApp;
+  const CONFIG = {"firebase": {"apiKey": "AIzaSyDhlWVb9osNYIiGJ-Zwgq6EAtHggyL0uhY", "authDomain": "chess-learning-app-434d8.firebaseapp.com", "projectId": "chess-learning-app-434d8", "appId": "1:798873710377:web:faf763f27f6d2ef225d138"}, "hosts": ["pgpm2026souradeep-cpu.github.io"]}, KEY = 'chess-cloud', STAMP = new URL(document.currentScript.src).search, App = window.ChessApp;
   if (!CONFIG || !App || !CONFIG.hosts.includes(location.hostname)) return undefined;
   let K, auth, db, user = null, busy = false, again = false, note = '', bad = false, sent = '', saved = 0, clash = false, loading, mode = '', typed = '';
   let me = {}; try { me = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}   // uid: whose progress this browser holds, in: logged in
@@ -57,7 +57,7 @@ const Cloud = (() => {
   const byPassword = () => user.providerData.some(p => p.providerId === 'password'), byGoogle = () => user.providerData.some(p => p.providerId === 'google.com');
 
   function sdk() {
-    return loading ||= new Promise((ok, no) => { if (window.CloudSDK) return ok(); const s = document.createElement('script'); s.src = 'cloud-sdk.js'; s.onload = ok; s.onerror = () => { loading = null; s.remove(); no({code: 'auth/network-request-failed'}); }; document.head.append(s); }).then(() => {
+    return loading ||= new Promise((ok, no) => { if (window.CloudSDK) return ok(); const s = document.createElement('script'); s.src = 'cloud-sdk.js' + STAMP; s.onload = ok; s.onerror = () => { loading = null; s.remove(); no({code: 'auth/network-request-failed'}); }; document.head.append(s); }).then(() => {
       if (auth) return; K = window.CloudSDK; const app = K.initializeApp(CONFIG.firebase);
       auth = K.initializeAuth(app, {persistence: [K.indexedDBLocalPersistence, K.browserLocalPersistence], popupRedirectResolver: K.browserPopupRedirectResolver}); db = K.getFirestore(app);
       if (CONFIG.emulator) { K.connectAuthEmulator(auth, CONFIG.emulator.auth, {disableWarnings: true}); K.connectFirestoreEmulator(db, '127.0.0.1', CONFIG.emulator.db); }

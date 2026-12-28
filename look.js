@@ -3,11 +3,13 @@
 const Look = (() => {
   const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion: reduce)');
   let P = {board: 'cobalt', motion: true};
-  try { const x = JSON.parse(localStorage.getItem('chess-look')); if (x && typeof x === 'object') P = {board: String(x.board), motion: x.motion !== false}; } catch {}
+  try { const x = JSON.parse(localStorage.getItem('chess-look')); if (x && typeof x === 'object') P = {board: String(x.board), motion: x.motion !== false, force: x.force === true}; } catch {}
   const BOARDS = {cobalt: ['Cobalt', '#e6ecff', '#5f80dd'], winter: ['Winter ice', '#f4fafd', '#86b4cf'], holiday: ['Candy cane', '#fff1ec', '#c8443b'], walnut: ['Walnut', '#f0d9b5', '#a9744f'], forest: ['Pine', '#eef1dc', '#5c8a5a']};
   if (!BOARDS[P.board]) P.board = 'cobalt';
   const save = () => { try { localStorage.setItem('chess-look', JSON.stringify(P)); } catch {} };
-  const moving = () => P.motion && !still.matches;
+  // Where the device asks for less movement the page stays still, until the person presses Play animation.
+  const moving = () => still.matches ? P.force === true : P.motion;
+  const flip = () => { if (still.matches) P.force = !P.force; else P.motion = !P.motion; if (!moving()) { rockets = []; sparks = []; paintSky(0); } };
   const paint = () => { document.documentElement.dataset.board = P.board; document.documentElement.classList.toggle('calm', !moving()); };
   paint();
 
@@ -58,18 +60,18 @@ const Look = (() => {
     const was = shown; shown = season(); el.dataset.s = shown;
     el.innerHTML = `${town(shown)}<canvas id="hX" aria-hidden="true"></canvas><div class="wire" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 2Q50 52 100 2"/></svg>${Array.from({length: 10}, (_, i) => { const x = .05 + i * .1, y = 2 + 50 * x * (1 - x) * 2; return `<span class="bulb" style="left:${x * 100}%;top:${y}px;--c:${['#ff6a4d', '#ffd23f', '#58d39b', '#8fb4ff', '#ff9ec4'][i % 5]};--d:${(i * .37 % 1.6).toFixed(2)}s"></span>`; }).join('')}</div>
       <div class="msg"><h2 id="hT"></h2><div id="hC" role="timer"></div><p id="hP"></p><p id="hL"></p></div><div class="hbtn">${shown === 'plain' ? '' : '<button id="hF">Launch a firework</button>'}<button id="hM"></button></div>`;
-    $('hM').onclick = () => { P.motion = !P.motion; if (!P.motion) { rockets = []; sparks = []; paintSky(0); } save(); paint(); motionLabel(); run(); };
+    $('hM').onclick = () => { flip(); save(); paint(); motionLabel(); run(); };
     if ($('hF')) $('hF').onclick = show;
     motionLabel(); words(); bulbs(); tickClock(); size(); if (was === 'eve' && shown === 'newyear') { finale = true; party(); }
   }
-  const motionLabel = () => { if ($('hM')) { $('hM').textContent = P.motion ? 'Pause animation' : 'Play animation'; $('hM').hidden = still.matches; } };
+  const motionLabel = () => { if ($('hM')) $('hM').textContent = moving() ? 'Pause animation' : 'Play animation'; };
   const bulbs = () => el.querySelectorAll('.bulb').forEach((b, i) => b.classList.toggle('on', i < lit));
   function size() { const c = $('hX'); if (!c) return; dpr = Math.min(1.5, devicePixelRatio || 1); W = el.clientWidth; H = el.clientHeight; c.width = W * dpr; c.height = H * dpr; cx = c.getContext('2d'); cx.scale(dpr, dpr);
     flakes = shown === 'plain' ? [] : Array.from({length: Math.min(110, Math.round(W / 11))}, () => ({x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: .25 + Math.random() * .7, p: Math.random() * 6})); paintSky(0); }
   // The button always gives a firework, also while the animation is paused. Where the device asks for less movement, it opens at once and only fades.
   function show() {
     const from = W < 640 ? .12 : .42, gap = (.94 - from) / 3, order = [1, 0, 2];
-    order.forEach((n, i) => { const x = W * (from + gap * (n + .2 + Math.random() * .6)); if (still.matches) burst(x, H * (.2 + Math.random() * .22), 60, COL[(n + Math.floor(Math.random() * 2) * 3) % 5], true); else launch(x, i * 13); });
+    order.forEach((n, i) => { const x = W * (from + gap * (n + .2 + Math.random() * .6)); if (still.matches && !moving()) burst(x, H * (.2 + Math.random() * .22), 60, COL[(n + Math.floor(Math.random() * 2) * 3) % 5], true); else launch(x, i * 13); });
     seen = true; run();
   }
   const launch = (x, wait = 0) => { if (rockets.length < 30) rockets.push({x, y: H, to: H * (.14 + Math.random() * .3), v: H / 48 + Math.random() * 2, w: wait, c: COL[Math.floor(Math.random() * COL.length)]}); };
@@ -112,9 +114,9 @@ const Look = (() => {
   /* ----- board styles ----- */
   function menu() {
     const b = $('lookB'), m = $('lookM'), close = f => { m.hidden = true; b.setAttribute('aria-expanded', 'false'); if (f) b.focus(); };
-    const fill = () => { m.innerHTML = `<p>Board style</p>${Object.entries(BOARDS).map(([k, v]) => `<button data-k="${k}" aria-pressed="${P.board === k}"><span class="sw" style="--a:${v[1]};--b:${v[2]}"></span>${v[0]}</button>`).join('')}<button data-m aria-pressed="${P.motion}">${P.motion ? 'Animations are on' : 'Animations are off'}</button>`; };
+    const fill = () => { m.innerHTML = `<p>Board style</p>${Object.entries(BOARDS).map(([k, v]) => `<button data-k="${k}" aria-pressed="${P.board === k}"><span class="sw" style="--a:${v[1]};--b:${v[2]}"></span>${v[0]}</button>`).join('')}<button data-m aria-pressed="${moving()}">${moving() ? 'Animations are on' : 'Animations are off'}</button>`; };
     b.onclick = () => { if (!m.hidden) return close(); fill(); m.hidden = false; b.setAttribute('aria-expanded', 'true'); m.querySelector('[aria-pressed=true]').focus(); };
-    m.onclick = e => { const x = e.target.closest('button'); if (!x) return; const mo = 'm' in x.dataset; if (mo) P.motion = !P.motion; else P.board = x.dataset.k; save(); paint(); fill(); m.querySelector(mo ? '[data-m]' : `[data-k=${P.board}]`).focus(); if (el && el.firstChild) motionLabel(); run(); };
+    m.onclick = e => { const x = e.target.closest('button'); if (!x) return; const mo = 'm' in x.dataset; if (mo) flip(); else P.board = x.dataset.k; save(); paint(); fill(); m.querySelector(mo ? '[data-m]' : `[data-k=${P.board}]`).focus(); if (el && el.firstChild) motionLabel(); run(); };
     m.onkeydown = e => { if (e.key === 'Escape') close(1); }; document.addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('#look')) close(); });
   }
   return {hero, party, menu, moving};

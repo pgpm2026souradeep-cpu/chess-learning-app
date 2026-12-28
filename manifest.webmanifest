@@ -1,7 +1,7 @@
 {
  "name": "Chess learning app",
  "short_name": "Chess",
- "description": "Learn chess step by step: a course with quizzes, guided openings, puzzles, a calculation teacher, a personal coach for your own games, and the Stockfish engine. Free, with no sign-up.",
+ "description": "Learn chess step by step: a course with quizzes, guided openings, puzzles, a calculation teacher, a personal coach for your own games, and the Stockfish engine. Free, and no account is needed.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

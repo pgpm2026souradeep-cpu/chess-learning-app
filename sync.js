@@ -8,7 +8,7 @@ const Sync = (() => {
   let E;   // what app.js shares with this file, see Sync.use there
   // MG is the saved list of games in app.js, reached as E.MG: acc = username per site, last = time of the last good check, news = games that arrived by themselves
   function tidy() {
-    E.MG.acc = plain(E.MG.acc); E.MG.last = plain(E.MG.last); if (!Number.isInteger(E.MG.news) || E.MG.news < 0) E.MG.news = 0;
+    E.MG.acc = plain(E.MG.acc); E.MG.last = plain(E.MG.last); if (!(E.MG.accAt > 0)) E.MG.accAt = 0; if (!Number.isInteger(E.MG.news) || E.MG.news < 0) E.MG.news = 0;
     for (const s in E.SITE) { if (typeof E.MG.acc[s] !== 'string' || !/^[\w-]{2,40}$/.test(E.MG.acc[s])) delete E.MG.acc[s]; if (!(E.MG.last[s] <= Date.now())) delete E.MG.last[s]; }
   }
   // games saved before accounts could be linked belong to the site and name that were typed then
@@ -45,9 +45,9 @@ const Sync = (() => {
     E.MG.games = [...at.values()].sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, MAX); E.saveMG();
     return {fresh, same: ok.length - fresh, odd, open, read: ok.length};
   }
-  function link(site, user) { tidy(); E.MG.acc[site] = user; E.MG.last[site] = Date.now(); state[site] = ''; E.saveMG(); }
-  function unlink(site) { tidy(); delete E.MG.acc[site]; delete E.MG.last[site]; delete state[site]; E.saveMG(); paint(); }
-  function forget() { E.MG.acc = {}; E.MG.last = {}; E.MG.news = 0; state = {}; }
+  function link(site, user) { tidy(); E.MG.acc[site] = user; E.MG.accAt = Date.now(); E.MG.last[site] = Date.now(); state[site] = ''; E.saveMG(); }
+  function unlink(site) { tidy(); delete E.MG.acc[site]; E.MG.accAt = Date.now(); delete E.MG.last[site]; delete state[site]; E.saveMG(); paint(); }
+  function forget() { E.MG.acc = {}; E.MG.accAt = Date.now(); E.MG.last = {}; E.MG.news = 0; state = {}; }
   async function one(site) {
     const user = E.MG.acc[site], last = E.MG.last[site], box = E.MG, still = () => E.MG === box && E.MG.acc[site] === user, began = Date.now(); let got = 0;
     // Chess.com hands out whole months, late, so the month before is asked for as well while a late game could still be in it

@@ -46,10 +46,11 @@ const Coach = (() => {
   const load = () => { D = {g: [], m: []}; try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && Array.isArray(x.g) && Array.isArray(x.m)) D = {g: x.g.filter(g => g && typeof g.id === 'string' && Number.isFinite(g.n) && typeof g.d === 'string'), m: x.m.filter(okM)}; } catch {} };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };
   const clear = () => { D = {g: [], m: []}; try { localStorage.removeItem(KEY); } catch {} };
+  const put = x => { D = {g: x.g, m: x.m}; save(); load(); };
   const id = g => { let h = 5381; for (const c of g.w + g.b + g.d + g.p) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const add = (game, list) => { D.g = [game, ...D.g.filter(x => x.id !== game.id)].slice(0, 400); D.m = [...D.m.filter(x => x.g !== game.id), ...list].slice(-400); save(); };
   const due = k => D.m.filter(m => m.x < GAP.length && m.due <= day() && (!k || m.k === k)).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : b.d - a.d);
   const mark = (m, ok) => { m.x = ok ? m.x + 1 : 0; m.due = day(ok ? GAP[Math.min(m.x, GAP.length - 1)] : 1); save(); };
   const habits = () => { const o = {}; for (const m of D.m) { const h = o[m.k] ||= {k: m.k, n: 0, d: 0, g: new Set()}; h.n++; h.d += m.d; h.g.add(m.g); } return Object.values(o).sort((a, b) => b.g.size - a.g.size || b.d - a.d); };
-  return {KINDS, winFor, mateFor, classify, load, save, clear, id, add, due, mark, habits, day, get data() { return D; }};
+  return {KINDS, winFor, mateFor, classify, load, save, clear, put, id, add, due, mark, habits, day, get data() { return D; }};
 })();

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-site="own"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-itPE9lJDl0atRn82Er7azuroP+d0ZULVReVW9Rz2fPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://api.chess.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<html lang="en" data-site="own" data-cloud="on"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-itPE9lJDl0atRn82Er7azuroP+d0ZULVReVW9Rz2fPI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://api.chess.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://chess-learning-app-434d8.firebaseapp.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Chess learning app</title>
-<meta name="description" content="Learn chess step by step: a course with quizzes, guided openings, puzzles, a calculation teacher, a personal coach for your own games, and the Stockfish engine. Free, with no sign-up.">
+<meta name="description" content="Learn chess step by step: a course with quizzes, guided openings, puzzles, a calculation teacher, a personal coach for your own games, and the Stockfish engine. Free, and no account is needed.">
 <meta property="og:title" content="Chess learning app">
-<meta property="og:description" content="Learn chess step by step: a course with quizzes, guided openings, puzzles, a calculation teacher, a personal coach for your own games, and the Stockfish engine. Free, with no sign-up.">
+<meta property="og:description" content="Learn chess step by step: a course with quizzes, guided openings, puzzles, a calculation teacher, a personal coach for your own games, and the Stockfish engine. Free, and no account is needed.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#2449c6">
 <link rel="manifest" href="manifest.webmanifest">
@@ -160,7 +160,8 @@ header{position:relative;z-index:8}#look{position:relative;margin-left:auto}#loo
 <div id="about" class="pages" hidden>
  <h1>About this app</h1>
  <section><h2>Put it on your phone</h2><p>On an iPhone, open this page in Safari, press Share, then Add to Home Screen. On Android, open it in Chrome, open the menu, then choose Install app or Add to Home screen. After the first visit it also opens without a connection. Fetching your games still needs one.</p></section>
- <section><h2>Privacy</h2><p>There is no sign-up. This app has no advertising or tracking of its own, and does not send your progress anywhere. Your progress, your imported games and the username you type are kept in this browser. The username is sent only to the site you choose, when you ask for your games. On the website version, a linked account is also checked for new games when you open the app, until you unlink it. The company that hosts this website may keep short technical records of visits, such as your internet address, under its own privacy rules.</p></section>
+ <section><h2>Privacy</h2><p>You do not need an account. This app has no advertising or tracking of its own. Without an account, your progress is not sent anywhere. Your progress, your imported games and the username you type are kept in this browser. The username is sent only to the site you choose, when you ask for your games. On the website version, a linked account is also checked for new games when you open the app, until you unlink it. The company that hosts this website may keep short technical records of visits, such as your internet address, under its own privacy rules.</p></section>
+ <section><h2>If you sign in</h2><p>Signing in is optional and uses Google. It lets your progress follow you between devices.</p><ul><li>Google tells this app your name, email address and the link to your profile picture. The app never sees your Google password.</li><li>These things are saved online: the lessons you finished, your puzzle score and which puzzles you solved, your training days, your coach's notes with the positions and player names from the games it studied, and the Chess.com and Lichess usernames you linked. Your full list of imported games stays on each device.</li><li>They are kept in Google Firebase, a service that stores data for apps. Your progress is stored in Mumbai, India. Other learners cannot see them. The person who runs this app can see the list of accounts and what is saved, because they look after the database. Google handles it under the <a href="https://firebase.google.com/support/privacy">Firebase privacy terms</a>.</li><li>You can delete your account and the online copy at any time: open Today, then Your account, then Delete my account.</li><li>Google is contacted only when you open the sign-in box, or if you signed in here before.</li></ul></section>
  <section><h2>How far to trust it</h2><p>The engine is much stronger than any beginner needs, but it thinks only briefly here, so small differences in its scores can change. The short reasons under each move are written by simple rules. They are a starting point and can miss the deepest reason. Puzzle scores and opponent strengths are for training and are not official ratings.</p></section>
  <section><h2>Fair play</h2><p>Use the engine to study finished games and positions. Using it during a live game against another person is cheating.</p></section>
  <section><h2>Chess engine</h2><p><a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> 19.0.2, copyright 2026 Chess.com, LLC, based on <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a> by T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other contributors. It is free software under the GNU General Public License, version 3, and comes without any warranty. It is included here unchanged. The source code for this version is at <a href="https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2">github.com/nmrugg/stockfish.js, release v19.0.2</a>.</p><button class="btn" id="lic">Read the licence</button><pre id="lict" tabindex="0" hidden></pre></section>
@@ -169,7 +170,7 @@ header{position:relative;z-index:8}#look{position:relative;margin-left:auto}#loo
 </div>
 </main>
 <noscript><p style="padding:20px">This app needs JavaScript. Please turn it on and reload the page.</p></noscript>
-<footer>Your progress and games are saved in this browser only. Please don't use the engine during a live game: Lichess and Chess.com treat that as cheating. <a href="#about">About, privacy and licences</a></footer>
+<footer>Your progress and games are saved in this browser. If you sign in, your progress is also saved online. Please don't use the engine during a live game: Lichess and Chess.com treat that as cheating. <a href="#about">About, privacy and licences</a></footer>
 <script src="chess.js"></script>
 <script src="pieces.js"></script>
 <script src="data.js"></script>
@@ -183,6 +184,7 @@ header{position:relative;z-index:8}#look{position:relative;margin-left:auto}#loo
 <script src="sync.js"></script>
 <script src="teach.js"></script>
 <script src="app.js"></script>
+<script src="cloud.js"></script>
 <script src="site.js"></script>
 <script>if(!window.appReady){const d=document.createElement('p');d.setAttribute('role','alert');d.style.cssText='padding:20px;font-weight:700';d.textContent='The app did not load completely. Check your connection and reload the page.';document.querySelector('main').prepend(d)}
 document.getElementById('toboard').addEventListener('click',e=>{e.preventDefault();document.querySelector('#board [tabindex="0"]')?.focus()})</script>

@@ -1,0 +1,38 @@
+/* Website version only: the login buttons and the login window (cloud.js) */
+#acctBar{display:flex;gap:8px}
+#acctBar button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:9px 16px;border:1.5px solid rgb(255 255 255/.6);border-radius:8px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#acctBar button:hover{background:rgb(255 255 255/.14)}
+#acctBar .up{background:#fff;color:#1b3a9c;border-color:#fff;font-weight:700}
+#acctBar .up:hover{background:#e6ecff}
+#acctBar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.face{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffd23f;color:#101a3d;font-weight:700;font-size:15px}
+#login{box-sizing:border-box;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:22px 24px 24px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 20px 70px rgb(0 0 0/.45)}
+#login::backdrop{background:rgb(8 12 34/.62)}
+#login .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#login h2{margin:4px 0 8px;font-size:26px;line-height:1.2;outline:0}
+#login p{margin:0 0 14px}
+#login form{display:grid;gap:6px;margin:0 0 14px}
+#login label{font-weight:700;margin-top:6px}
+#login form .btn.go{margin-top:12px}
+#login .pw{display:grid;grid-template-columns:1fr auto;gap:8px}
+#login .stack{display:grid;gap:10px;margin:0 0 14px}
+#login a{color:var(--link)}
+#login .btn.text{border:0;background:none;color:var(--link);text-decoration:underline;padding:8px 4px}
+#login .btn:disabled{opacity:.55;cursor:default}
+#login .google{display:flex;justify-content:center;align-items:center;gap:12px;font-weight:700}
+#login .google svg{width:20px;height:20px}
+#login .or{display:flex;align-items:center;gap:12px;color:var(--soft)}
+#login .or::before,#login .or::after{content:'';flex:1;border-top:1.5px solid var(--line)}
+#login .swap{margin:0;text-align:center}
+#login .foot{margin:14px 0 0}
+#login .who{display:flex;align-items:center;gap:14px;margin:4px 0 8px;overflow-wrap:anywhere}
+#login .who .face{width:48px;height:48px;font-size:24px}
+#login .who b,#login .who span{display:block}
+#login .who .face{display:grid}
+#login .hint{background:var(--tint);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+#login .hint p{margin:0}
+#login #lgN{margin-top:8px}
+#login .good,#login #lgN.bad{padding:10px 14px;border-radius:10px;background:var(--tint)}
+.acct b{overflow-wrap:anywhere}
+@media(max-width:640px){#acctBar button{min-height:40px;padding:7px 9px;font-size:15px}#acctBar .up,#acctBar .word{display:none}#login{padding:18px 18px 20px}}
+@media(max-width:1760px){#look{order:0}nav{order:1;width:100%}header{row-gap:4px}}

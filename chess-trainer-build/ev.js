@@ -1,0 +1,4 @@
+// args: in.json out.json depth  (list of fens) -> [cp or mate string white pov]
+const fs=require('fs'),{spawn}=require('child_process');const [,,i,o,d]=process.argv;const F=JSON.parse(fs.readFileSync(i));const N=4,out=Array(F.length);let nx=0;
+const run=()=>new Promise(R=>{const s=spawn('node',['/tmp/npm/node_modules/stockfish/bin/stockfish-19-lite-single.js']);let b='',cur,last;const go=()=>{if(nx>=F.length){s.kill();return R()}cur=nx++;last=null;s.stdin.write(`position fen ${F[cur]}\ngo depth ${d}\n`)};s.stdout.on('data',x=>{b+=x;let k;while((k=b.indexOf('\n'))>=0){const l=b.slice(0,k);b=b.slice(k+1);const m=l.match(/score (cp|mate) (-?\d+)/);if(m)last=m;if(l.startsWith('bestmove')){const w=F[cur].split(' ')[1]=='w'?1:-1;out[cur]=last?(last[1]=='cp'?w*last[2]:'M'+w*last[2]):null;go()}}});go()});
+Promise.all(Array.from({length:N},run)).then(()=>fs.writeFileSync(o,JSON.stringify(out)));

@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm');const D='/mnt/project-files/chess-trainer/';
+const ctx={console};vm.createContext(ctx);vm.runInContext(fs.readFileSync(D+'chess.js','utf8')+';var Chess=Chess||exports.Chess;'+fs.readFileSync(D+'data.js','utf8')+';this.O=OPENINGS;this.C=Chess;this.N0=OPENINGS.length;'+fs.readFileSync(D+'lessons2.js','utf8'),ctx);
+const {O,C,N0}=ctx;let lines=0,arr=0,pos=new Set();const ids=new Set('home lessons library puzzles calculate engine games play basics about course coach'.split(' '));let out=[];const sum=[];
+const P=t=>t.trim().split('\n').map(l=>l.split('|'));
+O.forEach((o,k)=>{if(ids.has(o.id))console.log('DUP id',o.id);ids.add(o.id);if(k<N0)return;
+ if(!/^[a-z0-9-]+$/.test(o.id)||!['Start here','Next step','Know it'].includes(o.level)||o.plan.length!==3||!o.avoid||!o.group||!'wb'.includes(o.side))console.log('BAD meta',o.id);
+ out.push(o.id+' '+o.side);const M=P(o.main);
+ [[o.main,0,'main'],...o.branches.map(b=>[b.moves,b.from,b.name,b.demo])].forEach(([t,from,name,demo],bi)=>{const B=P(t),all=from||bi?[...M.slice(0,from),...B]:B;if(bi&&M[from]&&M[from][0]===B[0][0])console.log('SAME first',o.id,name);const g=new C();lines++;
+  if(bi&&(from%2===0)===(o.side==='w')&&0)console.log('');
+  all.forEach((m,i)=>{if(m.length!==3)console.log('FIELDS',o.id,name,m);const r=g.move(m[0]);if(!r||r.san!==m[0]){console.log('SAN',o.id,name,i,m[0],r&&r.san);return}pos.add(g.fen());
+   if(i>=from)(m[2]||'').split(' ').filter(Boolean).forEach(a=>{arr++;if(!/^[a-h][1-8][a-h][1-8]$/.test(a)){console.log('ARROW fmt',o.id,name,a);return}const p=g.get(a.slice(0,2));const [f,x,t,y]=a;const dx=Math.abs(f.charCodeAt()-t.charCodeAt()),dy=Math.abs(x-y);const T=p&&p.type;const ok=T==='n'?dx*dy===2:T==='b'?dx===dy:T==='r'?!(dx&&dy):T==='q'?dx===dy||!(dx&&dy):T==='k'?dx<2&&dy<2:T==='p'?dx<2&&dy<3&&dy>0:false;if(!ok){const g0=1;console.log('ARROW',o.id,'/',name,'/',i+1,m[0],a,T||'empty')}})});
+  if(!name.includes('mate')&&g.in_checkmate()&&!demo)console.log('note: ends in mate',o.id,name);
+  out.push(from+' '+(bi?B:M).map(m=>m[0]).join(' '));
+ })});
+fs.writeFileSync('final.txt',out.join('\n'));console.log(O.length-N0,'lessons',lines,'lines',pos.size,'positions',arr,'arrows');

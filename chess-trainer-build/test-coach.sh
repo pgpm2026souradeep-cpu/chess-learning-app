@@ -1,0 +1,1 @@
+rm -rf /tmp/w/site; mkdir /tmp/w/site; cp /mnt/project-files/chess-trainer/* /tmp/w/site/; cp /tmp/w/course.js /tmp/w/site/course.js; cd /tmp/w/site; python3 -I -m http.server 8124 --bind 127.0.0.1 >/dev/null 2>&1 & SP=$!; sleep 1; cd /tmp/chk; timeout 115 node coach.js; kill $SP

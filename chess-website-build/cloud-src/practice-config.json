@@ -1,0 +1,1 @@
+{"firebase": {"apiKey": "demo", "authDomain": "demo-chess.firebaseapp.com", "projectId": "demo-chess", "appId": "demo"}, "hosts": ["127.0.0.1"], "emulator": {"auth": "http://127.0.0.1:9199", "db": 8180}, "email": true}

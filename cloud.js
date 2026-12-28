@@ -101,7 +101,12 @@ const Cloud = (() => {
   }
   const ago = t => { const m = Math.floor((Date.now() - t) / 6e4); return m < 1 ? 'just now' : m === 1 ? '1 minute ago' : m < 60 ? m + ' minutes ago' : 'earlier today'; };
   const b = (id, text, go = '') => `<button class="btn ${go}" data-c="${id}" ${busy ? 'disabled' : ''}>${text}</button>`;
+  // the button at the top of every page opens the account part of Today
+  const top = document.createElement('button'); top.id = 'acctB'; top.textContent = 'Sign in'; document.getElementById('look')?.prepend(top);
+  const show = () => { const el = document.getElementById('acct'); if (!el) return; paint(); el.scrollIntoView({block: 'center'}); el.querySelector('summary, button')?.focus({preventScroll: true}); };
+  top.addEventListener('click', () => { open = true; if (!auth) get().then(show); const home = /^#?(home)?$/.test(location.hash); if (!home) location.hash = 'home'; setTimeout(show, home ? 0 : 400); });
   function paint() {
+    top.textContent = user ? 'Account' : 'Sign in';
     const el = document.getElementById('acct'); if (!el) return; const msg = `<p class="${bad ? 'bad' : 'meta'}" role="status">${esc(note)}</p>`;
     let h;
     if (user && step === 'other') h = `<h2>This browser holds another person's progress</h2><p>Someone else was signed in here before. What should happen for ${esc(user.email || 'this account')}?</p><div class="row">${b('theirs', 'Use only my online progress', 'go')}${b('both', 'Add the progress in this browser to mine')}${b('cancel', 'Sign out again')}</div><p class="meta">The first choice removes the other person's progress from this browser. Their online copy stays as it is.</p>`;

@@ -58,31 +58,44 @@ const Look = (() => {
     const was = shown; shown = season(); el.dataset.s = shown;
     el.innerHTML = `${town(shown)}<canvas id="hX" aria-hidden="true"></canvas><div class="wire" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 2Q50 52 100 2"/></svg>${Array.from({length: 10}, (_, i) => { const x = .05 + i * .1, y = 2 + 50 * x * (1 - x) * 2; return `<span class="bulb" style="left:${x * 100}%;top:${y}px;--c:${['#ff6a4d', '#ffd23f', '#58d39b', '#8fb4ff', '#ff9ec4'][i % 5]};--d:${(i * .37 % 1.6).toFixed(2)}s"></span>`; }).join('')}</div>
       <div class="msg"><h2 id="hT"></h2><div id="hC" role="timer"></div><p id="hP"></p><p id="hL"></p></div><div class="hbtn">${shown === 'plain' ? '' : '<button id="hF">Launch a firework</button>'}<button id="hM"></button></div>`;
-    $('hM').onclick = () => { P.motion = !P.motion; save(); paint(); motionLabel(); run(); };
-    if ($('hF')) $('hF').onclick = () => { if (moving()) for (let i = 0; i < 3; i++) launch(W * (.35 + Math.random() * .6), i * 14); else { burst(W * .7, H * .35, 60); paintSky(0); } };
+    $('hM').onclick = () => { P.motion = !P.motion; if (!P.motion) { rockets = []; sparks = []; paintSky(0); } save(); paint(); motionLabel(); run(); };
+    if ($('hF')) $('hF').onclick = show;
     motionLabel(); words(); bulbs(); tickClock(); size(); if (was === 'eve' && shown === 'newyear') { finale = true; party(); }
   }
   const motionLabel = () => { if ($('hM')) { $('hM').textContent = P.motion ? 'Pause animation' : 'Play animation'; $('hM').hidden = still.matches; } };
   const bulbs = () => el.querySelectorAll('.bulb').forEach((b, i) => b.classList.toggle('on', i < lit));
   function size() { const c = $('hX'); if (!c) return; dpr = Math.min(1.5, devicePixelRatio || 1); W = el.clientWidth; H = el.clientHeight; c.width = W * dpr; c.height = H * dpr; cx = c.getContext('2d'); cx.scale(dpr, dpr);
     flakes = shown === 'plain' ? [] : Array.from({length: Math.min(110, Math.round(W / 11))}, () => ({x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: .25 + Math.random() * .7, p: Math.random() * 6})); paintSky(0); }
-  const launch = (x, wait = 0) => { if (rockets.length < 12) rockets.push({x, y: H, to: H * (.14 + Math.random() * .3), v: 5 + Math.random() * 2, w: wait, c: COL[Math.floor(Math.random() * COL.length)]}); };
-  const burst = (x, y, n = 46, c) => { const c2 = c || COL[Math.floor(Math.random() * 5)]; for (let i = 0; i < n && sparks.length < 500; i++) { const a = i / n * 6.283, s = 1.4 + Math.random() * 2.6; sparks.push({x, y, dx: Math.cos(a) * s, dy: Math.sin(a) * s, l: 1, c: i % 4 ? c2 : '#fff'}); } };
+  // The button always gives a firework, also while the animation is paused. Where the device asks for less movement, it opens at once and only fades.
+  function show() {
+    const from = W < 640 ? .12 : .42, gap = (.94 - from) / 3, order = [1, 0, 2];
+    order.forEach((n, i) => { const x = W * (from + gap * (n + .2 + Math.random() * .6)); if (still.matches) burst(x, H * (.2 + Math.random() * .22), 60, COL[(n + Math.floor(Math.random() * 2) * 3) % 5], true); else launch(x, i * 13); });
+    seen = true; run();
+  }
+  const launch = (x, wait = 0) => { if (rockets.length < 30) rockets.push({x, y: H, to: H * (.14 + Math.random() * .3), v: H / 48 + Math.random() * 2, w: wait, c: COL[Math.floor(Math.random() * COL.length)]}); };
+  const burst = (x, y, n = 64, c, fixed = false) => {
+    const c2 = c || COL[Math.floor(Math.random() * 5)], size = 1 + Math.random() * .4;
+    for (let i = 0; i < n && sparks.length < 1400; i++) { const a = i / n * 6.283, s = (i % 3 ? 2.4 + Math.random() * 1.2 : .8 + Math.random() * 1.2) * size, dx = Math.cos(a) * s, dy = Math.sin(a) * s, far = fixed ? 24 : 0; sparks.push({x: x + dx * far, y: y + dy * far, dx, dy, l: 1, c: i % 4 ? c2 : '#fff', fixed}); }
+  };
   function paintSky(k) {
     if (!cx) return; cx.clearRect(0, 0, W, H);
-    for (const r of rockets) { if (r.w > 0) { r.w -= k; continue; } r.y -= r.v * k; cx.fillStyle = r.c; cx.fillRect(r.x - 1, r.y, 2.5, 11); if (r.y <= r.to) { burst(r.x, r.y, 46, r.c); r.x = -1; } }
+    for (const r of rockets) { if (r.w > 0) { r.w -= k; continue; } r.y -= r.v * k; cx.fillStyle = r.c; cx.fillRect(r.x - 2, r.y, 4, 18); if (r.y <= r.to) { burst(r.x, r.y, 64, r.c); r.x = -1; } }
     rockets = rockets.filter(r => r.x >= 0);
-    for (const s of sparks) { s.x += s.dx * k; s.y += s.dy * k; s.dy += .025 * k; s.dx *= 1 - .012 * k; s.l -= .011 * k; cx.globalAlpha = Math.max(0, s.l); cx.fillStyle = s.c; cx.fillRect(s.x - 2, s.y - 2, 4, 4); }
-    sparks = sparks.filter(s => s.l > 0); cx.globalAlpha = .9; cx.fillStyle = '#fff';
+    cx.lineWidth = 3; cx.lineCap = 'round';
+    for (const s of sparks) {
+      if (!s.fixed) { s.x += s.dx * k; s.y += s.dy * k; s.dy += .022 * k; s.dx *= 1 - .014 * k; s.dy *= 1 - .008 * k; }
+      s.l -= .0095 * k; cx.globalAlpha = Math.max(0, Math.min(1, s.l * 1.6)); cx.strokeStyle = s.c; cx.beginPath(); cx.moveTo(s.x - s.dx * 3.5, s.y - s.dy * 3.5); cx.lineTo(s.x, s.y); cx.stroke();
+    }
+    sparks = sparks.filter(s => s.l > 0); cx.globalAlpha = .9; cx.fillStyle = '#fff'; if (!moving()) k = 0;
     for (const f of flakes) { f.y += f.v * k; f.x += Math.sin(f.p += .012 * k) * .35 * k; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.fill(); }
     cx.globalAlpha = 1;
   }
   let last = 0;
-  function frame(t) { raf = 0; if (!el || el.hidden || !moving() || !seen || document.hidden) return; const k = Math.min(3, (t - last) / 16.7 || 1); last = t; paintSky(k);
-    if (t > next && (shown === 'eve' || shown === 'newyear')) { next = t + (finale || shown === 'newyear' ? 1100 : 3600) + Math.random() * 1200; launch(W * (.3 + Math.random() * .65)); } raf = requestAnimationFrame(frame); }
+  function frame(t) { raf = 0; if (!el || el.hidden || !seen || document.hidden || !moving() && !sparks.length && !rockets.length) return; const k = Math.min(3, (t - last) / 16.7 || 1); last = t; paintSky(k);
+    if (moving() && t > next && (shown === 'eve' || shown === 'newyear')) { next = t + (finale || shown === 'newyear' ? 1100 : 3600) + Math.random() * 1200; launch(W * (.3 + Math.random() * .65)); } raf = requestAnimationFrame(frame); }
   const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
   const hero = (n, open) => { el = $('hero'); el.hidden = !open; if (!open) { clearInterval(clock); clock = 0; return; } const up = n > lit; lit = n;
-    if (!el.firstChild) { build(); new ResizeObserver(() => { if (!el.hidden && (el.clientWidth !== W || el.clientHeight !== H)) size(); }).observe(el); new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }).observe(el); el.addEventListener('click', e => { if (!e.target.closest('button') && shown !== 'plain' && moving()) { const r = el.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top); } }); }
+    if (!el.firstChild) { build(); new ResizeObserver(() => { if (!el.hidden && (el.clientWidth !== W || el.clientHeight !== H)) size(); }).observe(el); new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; run(); }).observe(el); el.addEventListener('click', e => { if (!e.target.closest('button') && shown !== 'plain' && moving()) { const r = el.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top); } }); }
     else { words(); bulbs(); if (up && moving() && shown !== 'plain') launch(W * .7); }
     if (!clock) clock = setInterval(tickClock, 1000); tickClock(); run(); };
   document.addEventListener('visibilitychange', run); still.addEventListener('change', () => { paint(); if (el && el.firstChild) motionLabel(); run(); });

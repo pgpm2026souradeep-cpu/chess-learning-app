@@ -3,6 +3,7 @@
 const Engine = (() => {
   let fails = 0, w = null, ready = null, onLine = null, chain = Promise.resolve(), dead = null, last = 0, busy = false;
   const drop = () => { try { w && w.terminate(); } catch {} w = null; onLine = null; busy = false; ready = ++fails < 4 ? null : Promise.resolve(false); };
+  addEventListener('online', () => { if (!w) { fails = 0; ready = null; } });
   const start = () => ready ||= new Promise(res => {
     const t = setTimeout(() => res(false), 25000);
     try {
@@ -10,6 +11,8 @@ const Engine = (() => {
       w.onerror = () => { clearTimeout(t); res(false); if (dead) dead(); };
       w.onmessage = e => { const l = String(e.data); if (l === 'uciok') { clearTimeout(t); res(true); } if (onLine) onLine(l); };
       w.postMessage('uci');
+      // the worker says nothing when its big file cannot be loaded, so look at the same file here and give up at once
+      fetch('stockfish.wasm').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { clearTimeout(t); res(false); });
     } catch { clearTimeout(t); res(false); }
   });
   const run = (fen, {ms = 800, depth = 0, pv = 1, elo = 0, info = null, keep = false} = {}) => {

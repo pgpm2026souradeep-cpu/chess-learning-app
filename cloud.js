@@ -171,7 +171,7 @@ const Cloud = (() => {
   dlg.addEventListener('close', () => { dlg.innerHTML = ''; mode = ''; if (!bad) note = ''; paint(); });
   const start = () => sdk().catch(fail).then(paint);
   const look = () => { if (user && !clash && !busy && canon(App.read()) !== sent) sync(); };
-  setInterval(look, 1e4);
+  setInterval(look, CONFIG.emulator ? 1e4 : 6e4);   // once a minute at most, and at once when the page is left: the free plan allows a fixed number of saves a day
   document.addEventListener('visibilitychange', () => { if (document.hidden) look(); else if (user && Date.now() - saved > 6e4) sync(); });
   addEventListener('online', () => { if (user) sync(); else if (me.in) start(); });
   if (me.in) start(); setTimeout(paint);

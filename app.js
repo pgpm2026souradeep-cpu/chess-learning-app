@@ -650,7 +650,7 @@ function save(){try{localStorage.setItem('chess-game',JSON.stringify(G))}catch{}
 const VIEWS={home:()=>puzzles(1),puzzles:()=>puzzles(),teach,calculate,library,engine,games,coach,play:playView};
 function route(){
   clearTimeout(timer);tok++;Engine.stop();A.busy=false;document.querySelector('.party')?.remove();const h=location.hash.slice(1)||'home',p=POSITIONS.find(x=>'pos-'+x.id===h),o=OPENINGS.find(x=>x.id===h)||(h==='lessons'?OPENINGS[0]:null),c=CS.length&&(CS.find(x=>x.id===h)||(h==='course'?CS.find(x=>!done[x.id])||CS[0]:null));
-  view=p||o?'lessons':c?'course':h==='basics'||h==='about'||VIEWS[h]?h:'home';
+  view=p||o?'lessons':c?'course':h==='basics'||h==='about'||Object.hasOwn(VIEWS,h)?h:'home';
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const page=view==='basics'||view==='about';$('basics').hidden=view!=='basics';$('about').hidden=view!=='about';$('work').hidden=page;$('promo').hidden=true;$('tiles').hidden=view!=='home';if(view!=='home')Look.hero(0,false);{const c=document.querySelector('nav [aria-current]'),n=document.querySelector('nav');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.offsetLeft-40}$('work').classList.toggle('listed',view==='lessons'||view==='course');$('pick').hidden=view!=='lessons'&&view!=='course';$('list').setAttribute('aria-label',view==='course'?'Course lessons':'Lessons');$('work').dataset.view=p?'positions':view==='lessons'?'openings':view;$('ebar').hidden=true;
   S={};picked=null;for(const i of ['say','more','acts','moves','opts'])$(i).onclick=null;
